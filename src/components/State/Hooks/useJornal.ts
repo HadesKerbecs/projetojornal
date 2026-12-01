@@ -38,7 +38,7 @@ const useJornal = () => {
       agosto2024: carregarImagens(4, 103),
       fevereiro2025: carregarImagens(5, 130),
       marco2025: carregarImagens(6, 72),
-      // novembro2026: carregarImagens(7, 136)
+      novembro2026: carregarImagens(7, 136)
     }),
     []
   );

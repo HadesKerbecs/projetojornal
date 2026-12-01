@@ -57,6 +57,6 @@ export const cardsJornais = atom({
         { name: "Agosto 2024", id: "agosto2024" },
         { name: "Fevereiro 2025", id: "fevereiro2025" },
         { name: "Março 2025", id: "marco2025"},
-        // { name: "Novembro 2026", id: "novembro2026"}
+        { name: "Novembro 2026", id: "novembro2026"}
     ]
 });
