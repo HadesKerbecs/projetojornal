@@ -131,6 +131,44 @@
 }
 
 
+.pageSearch {
+  display: flex;
+  justify-content: center;
+  margin-top: 18px;
+
+  input {
+    width: 230px;
+    padding: 10px 14px;
+    border: 1px solid #dce3eb;
+    border-radius: 8px;
+    background: #fff;
+    color: #101828;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s;
+
+    &:focus {
+      border-color: #1769aa;
+    }
+  }
+}
+
+.pageError {
+  color: #d92d20 !important;
+  font-size: 12px !important;
+  margin-top: 8px !important;
+}
+
+@media (max-width: 480px) {
+  .pageSearch {
+    padding: 0 15px;
+
+    input {
+      width: 100%;
+    }
+  }
+}
+
 @media (max-width: 768px) {
   .journalInfo {
     padding: 20px 12px;

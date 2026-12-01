@@ -1,5 +1,5 @@
 
-import React from 'react';
+import React, { useState } from 'react';
 import styles from './PaginaCentral.module.scss';
 
 import { Swiper, SwiperSlide } from 'swiper/react';
@@ -25,6 +25,22 @@ const PaginaCentral: React.FC<PaginaCentralProps> = ({ onAddPhoto }) => {
 
   const listaDeNomes = useRecoilValue(cardsNomes);
   const listaDeJornais = useRecoilValue(cardsJornais);
+
+  const [buscaIntegrante, setBuscaIntegrante] = useState('');
+
+  const integrantesFiltrados = listaDeNomes.filter((card) =>
+    card.name
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .includes(
+        buscaIntegrante
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase()
+          .trim()
+      )
+  );
 
   const entrarGaleria = (id: string) => {
     navigate(`/galeria/${id}`);
@@ -92,78 +108,103 @@ const PaginaCentral: React.FC<PaginaCentralProps> = ({ onAddPhoto }) => {
           </div>
 
           <span className={styles.counter}>
-            {listaDeNomes.length} integrantes
+            {integrantesFiltrados.length} integrantes
           </span>
         </div>
 
-        <Swiper
-          modules={[Navigation, Pagination]}
-          spaceBetween={5}
-          slidesPerView={5}
-          navigation
-          pagination={{ clickable: true }}
-          breakpoints={{
-            320: {
-              slidesPerView: 2,
-            },
-            480: {
-              slidesPerView: 2,
-            },
-            768: {
-              slidesPerView: 4,
-              spaceBetween: 15,
-            },
-            1024: {
-              slidesPerView: 5,
-              spaceBetween: 20,
-            },
-            1280: {
-              slidesPerView: 6,
-              spaceBetween: 25,
-            },
-            1440: {
-              slidesPerView: 7,
-              spaceBetween: 30,
-            },
-            1600: {
-              slidesPerView: 8,
-              spaceBetween: 35,
-            },
-            1920: {
-              slidesPerView: 9,
-              spaceBetween: 40,
-            }
-          }}
-          className={styles.imageGrid}
-        >
-          {listaDeNomes.map((card) => (
-            <SwiperSlide key={card.id}>
-              <div
-                className={styles.imageCard}
-                onClick={() => entrarGaleria(card.id)}
-                role="button"
-                tabIndex={0}
-                aria-label={`Abrir galeria de ${card.name}`}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault();
-                    entrarGaleria(card.id);
-                  }
-                }}
-              >
-                <img
-                  src={card.image}
-                  alt={card.name}
-                  className={styles.cardImage}
-                />
+        {/* Filtro de integrantes */}
+        <div className={styles.memberSearch}>
+          <input
+            type="text"
+            placeholder="Pesquisar integrante pelo nome..."
+            value={buscaIntegrante}
+            onChange={(event) => setBuscaIntegrante(event.target.value)}
+          />
 
-                <p className={styles.cardName}>
-                  {card.name}
-                </p>
-              </div>
-            </SwiperSlide>
-          ))}
-        </Swiper>
+          {buscaIntegrante && (
+            <button
+              type="button"
+              onClick={() => setBuscaIntegrante('')}
+            >
+              Limpar
+            </button>
+          )}
+        </div>
+
+        {integrantesFiltrados.length > 0 ? (
+          <Swiper
+            modules={[Navigation, Pagination]}
+            spaceBetween={5}
+            slidesPerView={5}
+            navigation
+            pagination={{ clickable: true }}
+            breakpoints={{
+              320: {
+                slidesPerView: 2,
+              },
+              480: {
+                slidesPerView: 2,
+              },
+              768: {
+                slidesPerView: 4,
+                spaceBetween: 15,
+              },
+              1024: {
+                slidesPerView: 5,
+                spaceBetween: 20,
+              },
+              1280: {
+                slidesPerView: 6,
+                spaceBetween: 25,
+              },
+              1440: {
+                slidesPerView: 7,
+                spaceBetween: 30,
+              },
+              1600: {
+                slidesPerView: 8,
+                spaceBetween: 35,
+              },
+              1920: {
+                slidesPerView: 9,
+                spaceBetween: 40,
+              }
+            }}
+            className={styles.imageGrid}
+          >
+            {integrantesFiltrados.map((card) => (
+              <SwiperSlide key={card.id}>
+                <div
+                  className={styles.imageCard}
+                  onClick={() => entrarGaleria(card.id)}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Abrir galeria de ${card.name}`}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      entrarGaleria(card.id);
+                    }
+                  }}
+                >
+                  <img
+                    src={card.image}
+                    alt={card.name}
+                    className={styles.cardImage}
+                  />
+
+                  <p className={styles.cardName}>
+                    {card.name}
+                  </p>
+                </div>
+              </SwiperSlide>
+            ))}
+          </Swiper>
+        ) : (
+          <p className={styles.noMembers}>
+            Nenhum integrante encontrado.
+          </p>
+        )}
       </section>
 
       {/* Edições */}

@@ -1,9 +1,10 @@
 
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 
 import { Navigation, Pagination, Keyboard } from 'swiper/modules';
 import { Swiper, SwiperSlide } from 'swiper/react';
+import type { Swiper as SwiperClass } from 'swiper';
 
 import 'swiper/css';
 import 'swiper/css/navigation';
@@ -17,6 +18,30 @@ const Jornal = () => {
   const { jornalImagens } = useJornal();
 
   const images = jornalId ? jornalImagens[jornalId] || [] : [];
+
+  const swiperRef = useRef<SwiperClass | null>(null);
+  const [numeroPagina, setNumeroPagina] = useState('');
+  const [erroPagina, setErroPagina] = useState('');
+
+  const handleNumeroPagina = (valor: string) => {
+    setNumeroPagina(valor);
+    setErroPagina('');
+
+    if (valor === '') {
+      swiperRef.current?.slideTo(0);
+      setErroPagina('');
+      return;
+    }
+
+    const numero = Number(valor);
+
+    if (!Number.isInteger(numero) || numero < 1 || numero > images.length) {
+      setErroPagina(`Digite um número entre 1 e ${images.length}.`);
+      return;
+    }
+
+    swiperRef.current?.slideTo(numero - 1);
+  };
 
   return (
     <main className={styles.journalPage}>
@@ -32,11 +57,33 @@ const Jornal = () => {
             <div className={styles.pageCounter}>
               <span>{images.length}</span> páginas disponíveis
             </div>
+
+            <div className={styles.pageSearch}>
+              <input
+                type="number"
+                min="1"
+                max={images.length}
+                placeholder="Digite o número da página"
+                value={numeroPagina}
+                onChange={(event) => handleNumeroPagina(event.target.value)}
+              />
+            </div>
+
+            {erroPagina && (
+              <p className={styles.pageError}>{erroPagina}</p>
+            )}
           </div>
 
           <div className={styles.reader}>
             <Swiper
               modules={[Navigation, Pagination, Keyboard]}
+              onSwiper={(swiper) => {
+                swiperRef.current = swiper;
+              }}
+              onSlideChange={(swiper) => {
+                setNumeroPagina(String(swiper.activeIndex + 1));
+                setErroPagina('');
+              }}
               spaceBetween={20}
               slidesPerView={1}
               autoHeight={true}
